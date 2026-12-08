@@ -115,6 +115,11 @@ return {
                         hidden = true,
                         exclude = { ".git" },
                     },
+                    recent = {
+                        transform = function(item)
+                            if vim.fs.basename(item.file) == "COMMIT_EDITMSG" then return false end
+                        end,
+                    },
                 },
                 win = {
                     input = {
