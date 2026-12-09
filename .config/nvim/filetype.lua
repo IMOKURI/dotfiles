@@ -9,6 +9,6 @@ vim.filetype.add({
         [".*Dockerfile.*"] = "dockerfile",
         [".*git/config.*"] = "gitconfig",
         [".*git/ignore.*"] = "gitignore",
-        [".*.make"] = "make",
+        ["%.make$"] = "make",
     },
 })

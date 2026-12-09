@@ -5,7 +5,7 @@ vim.api.nvim_create_augroup(group_name, {})
 
 vim.api.nvim_create_autocmd("TextYankPost", {
     group = group_name,
-    callback = function() vim.highlight.on_yank() end,
+    callback = function() vim.hl.on_yank() end,
 })
 vim.api.nvim_create_autocmd("BufReadPost", {
     group = group_name,
@@ -22,15 +22,6 @@ vim.api.nvim_create_autocmd("BufEnter", {
     pattern = "COMMIT_EDITMSG",
     command = "normal! 5G",
 })
-vim.api.nvim_create_autocmd("BufWritePost", {
-    group = group_name,
-    pattern = "catppuccin.lua",
-    callback = function()
-        vim.api.nvim_cmd({
-            cmd = "CatppuccinCompile",
-        }, {})
-    end,
-})
 vim.api.nvim_create_autocmd("TermOpen", {
     group = group_name,
     callback = function()
@@ -39,10 +30,22 @@ vim.api.nvim_create_autocmd("TermOpen", {
     end,
 })
 vim.api.nvim_create_autocmd("FileType", {
-    pattern = u.treesitter_filetypes,
+    group = group_name,
+    pattern = u.treesitter_filetypes(),
     callback = function()
-        vim.treesitter.start()
-        vim.wo.foldmethod = "expr"
-        vim.wo.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+        -- パーサー未インストール時はエラーにせず何もしない
+        if pcall(vim.treesitter.start) then
+            vim.wo.foldmethod = "expr"
+            vim.wo.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+        end
+    end,
+})
+vim.api.nvim_create_autocmd("FileType", {
+    group = group_name,
+    pattern = { "astro", "javascript", "json", "markdown", "toml", "yaml" },
+    callback = function()
+        vim.bo.tabstop = 2
+        vim.bo.softtabstop = 2
+        vim.bo.shiftwidth = 2
     end,
 })

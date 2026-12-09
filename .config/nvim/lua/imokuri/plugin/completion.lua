@@ -27,8 +27,16 @@ return {
             local types = require("cmp.types")
             local snippy = require("snippy")
 
-            local feedkey = function(key, mode)
-                vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(key, true, true, true), mode, true)
+            local function cmdline_select(select_item)
+                return mapping({
+                    c = function()
+                        if cmp.visible() then
+                            select_item()
+                        else
+                            cmp.complete()
+                        end
+                    end,
+                })
             end
 
             cmp.setup({
@@ -81,29 +89,13 @@ return {
                         c = mapping.close(),
                     }),
                     ["<CR>"] = mapping.confirm({ select = false }),
-                    ["<Tab>"] = mapping({
-                        c = function()
-                            if cmp.visible() then
-                                cmp.select_next_item()
-                            else
-                                cmp.complete()
-                            end
-                        end,
-                    }),
-                    ["<S-Tab>"] = mapping({
-                        c = function()
-                            if cmp.visible() then
-                                cmp.select_prev_item()
-                            else
-                                cmp.complete()
-                            end
-                        end,
-                    }),
+                    ["<Tab>"] = cmdline_select(cmp.select_next_item),
+                    ["<S-Tab>"] = cmdline_select(cmp.select_prev_item),
                     ["<C-k>"] = function(fallback)
                         if snippy.can_expand_or_advance() then
                             snippy.expand_or_advance()
                         elseif cmp.visible() then
-                            feedkey("<CR>", "")
+                            cmp.confirm({ select = false })
                         else
                             fallback()
                         end
@@ -123,7 +115,6 @@ return {
                     { name = "path" },
                     { name = "nvim_lua" },
                 }, {
-                    { name = "cmdline" },
                     { name = "buffer" },
                     { name = "rg" },
                 }),
@@ -163,95 +154,6 @@ return {
                 }, {
                     { name = "cmdline" },
                 }),
-            })
-        end,
-    },
-
-    {
-        "github/copilot.vim",
-        event = {
-            "CmdlineEnter",
-            "InsertEnter",
-        },
-        init = function()
-            vim.g.copilot_no_tab_map = true
-        end,
-        config = function()
-            vim.keymap.set("i", "<C-\\>", 'copilot#Accept("<CR>")', { expr = true, replace_keycodes = false })
-        end,
-    },
-
-    {
-        "olimorris/codecompanion.nvim",
-        dependencies = {
-            "nvim-lua/plenary.nvim",
-            "nvim-treesitter/nvim-treesitter",
-            "ravitemer/codecompanion-history.nvim",
-        },
-        event = "VeryLazy",
-        keys = {
-            { "<Leader>a", "<Cmd>CodeCompanionActions<CR>", mode = { "n", "x" } },
-            { "<Leader>h", "<Cmd>CodeCompanionHistory<CR>", mode = "n" },
-        },
-        opts = {
-            ignore_warnings = true,
-            opts = {
-                language = "Japanese",
-            },
-            display = {
-                chat = {
-                    intro_message = "( ･ ´｀(●) .oO( Zzz... )",
-                },
-            },
-            extensions = {
-                history = {
-                    enabled = true,
-                },
-            },
-        },
-    },
-
-    {
-        "windwp/nvim-autopairs",
-        event = {
-            "CmdlineEnter",
-            "InsertEnter",
-        },
-        config = function()
-            local npairs = require("nvim-autopairs")
-            local Rule = require("nvim-autopairs.rule")
-
-            npairs.setup()
-
-            -- Jinja2
-            npairs.add_rules({
-                Rule("%", "%"):with_pair(function(opts)
-                    local pair = opts.line:sub(opts.col - 1, opts.col)
-                    return vim.tbl_contains({ "{}" }, pair)
-                end),
-                Rule(" ", " "):with_pair(function(opts)
-                    local pair = opts.line:sub(opts.col - 2, opts.col + 1)
-                    return vim.tbl_contains({ "{%%}" }, pair)
-                end),
-            })
-
-            npairs.add_rules({
-                Rule(" ", " "):with_pair(function(opts)
-                    local pair = opts.line:sub(opts.col - 1, opts.col)
-                    return vim.tbl_contains({ "()", "[]", "{}" }, pair)
-                end),
-                Rule("( ", " )")
-                    :with_pair(function() return false end)
-                    :with_move(function(opts) return opts.prev_char:match(".%)") ~= nil end)
-                    :use_key(")"),
-                Rule("{ ", " }")
-                    :with_pair(function() return false end)
-                    :with_move(function(opts) return opts.prev_char:match(".%}") ~= nil end)
-                    :use_key("}"),
-                Rule("[ ", " ]")
-                    :with_pair(function() return false end)
-                    :with_move(function(opts) return opts.prev_char:match(".%]") ~= nil end)
-                    :use_key("]"),
             })
         end,
     },

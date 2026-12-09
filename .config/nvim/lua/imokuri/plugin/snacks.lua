@@ -117,7 +117,9 @@ return {
                     },
                     recent = {
                         transform = function(item)
-                            if vim.fs.basename(item.file) == "COMMIT_EDITMSG" then return false end
+                            if vim.fs.basename(item.file) == "COMMIT_EDITMSG" then
+                                return false
+                            end
                         end,
                     },
                 },

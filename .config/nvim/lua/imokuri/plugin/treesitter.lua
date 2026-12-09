@@ -4,6 +4,6 @@ return {
         lazy = false,
         branch = "main",
         build = ":TSUpdate",
-        config = function() require("nvim-treesitter").install(require("imokuri.util").treesitter_filetypes) end,
+        config = function() require("nvim-treesitter").install(require("imokuri.util").treesitter_parsers) end,
     },
 }

@@ -7,10 +7,7 @@ return {
                 path = vim.split(package.path, ";"),
             },
             diagnostics = {
-                globals = vim.list_extend({
-                    "Snacks",
-                    "vim",
-                }, {}),
+                globals = { "Snacks", "vim" },
             },
             completion = {
                 callSnippet = "Replace",

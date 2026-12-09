@@ -50,18 +50,13 @@ return {
                 end,
             })
 
-            vim.api.nvim_cmd({
-                cmd = "colorscheme",
-                args = { "catppuccin-nvim" },
-            }, {})
+            vim.cmd.colorscheme("catppuccin-nvim")
 
             vim.g.line_number_interval_enable_at_startup = 1
             vim.g["line_number_interval#use_custom"] = 1
             vim.g["line_number_interval#custom_interval"] = { 1, 2, 10, 20, 30, 40, 50, 60, 70, 80, 90 }
 
-            vim.api.nvim_cmd({
-                cmd = "LineNumberIntervalEnable",
-            }, {})
+            vim.cmd.LineNumberIntervalEnable()
 
             vim.opt.fillchars = {
                 stl = "─",
@@ -72,39 +67,23 @@ return {
             local O = require("catppuccin").options
             local transparent_bg = O.transparent_background and "NONE" or C.base
 
+            local function mode_theme(color)
+                return {
+                    a = { bg = transparent_bg, fg = color, gui = "bold" },
+                    b = { bg = transparent_bg, fg = C.text },
+                    c = { bg = transparent_bg, fg = color },
+                }
+            end
+
             require("lualine").setup({
                 options = {
                     theme = {
-                        normal = {
-                            a = { bg = transparent_bg, fg = C.blue, gui = "bold" },
-                            b = { bg = transparent_bg, fg = C.text },
-                            c = { bg = transparent_bg, fg = C.blue },
-                        },
-                        insert = {
-                            a = { bg = transparent_bg, fg = C.green, gui = "bold" },
-                            b = { bg = transparent_bg, fg = C.text },
-                            c = { bg = transparent_bg, fg = C.green },
-                        },
-                        terminal = {
-                            a = { bg = transparent_bg, fg = C.green, gui = "bold" },
-                            b = { bg = transparent_bg, fg = C.text },
-                            c = { bg = transparent_bg, fg = C.green },
-                        },
-                        command = {
-                            a = { bg = transparent_bg, fg = C.peach, gui = "bold" },
-                            b = { bg = transparent_bg, fg = C.text },
-                            c = { bg = transparent_bg, fg = C.peach },
-                        },
-                        visual = {
-                            a = { bg = transparent_bg, fg = C.mauve, gui = "bold" },
-                            b = { bg = transparent_bg, fg = C.text },
-                            c = { bg = transparent_bg, fg = C.mauve },
-                        },
-                        replace = {
-                            a = { bg = transparent_bg, fg = C.red, gui = "bold" },
-                            b = { bg = transparent_bg, fg = C.text },
-                            c = { bg = transparent_bg, fg = C.red },
-                        },
+                        normal = mode_theme(C.blue),
+                        insert = mode_theme(C.green),
+                        terminal = mode_theme(C.green),
+                        command = mode_theme(C.peach),
+                        visual = mode_theme(C.mauve),
+                        replace = mode_theme(C.red),
                         inactive = {
                             a = { bg = transparent_bg, fg = C.blue },
                             b = { bg = transparent_bg, fg = C.surface1, gui = "bold" },

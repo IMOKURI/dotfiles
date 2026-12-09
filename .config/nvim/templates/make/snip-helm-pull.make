@@ -3,8 +3,8 @@
 #######################################################################################################################
 VERSION = {{_cursor_}}
 
-.PHONY: pull-chart
-pull-chart: ## pull-chart
+.PHONY: pull
+pull: ## pull-chart
 	helm pull {{_input_:chart_url}} \
 		--version $(VERSION)
 

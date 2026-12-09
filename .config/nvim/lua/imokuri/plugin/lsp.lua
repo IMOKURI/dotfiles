@@ -19,7 +19,9 @@ return {
             null_ls.setup()
 
             null_ls.register(null_ls.builtins.formatting.prettier)
-            null_ls.register(null_ls.builtins.formatting.shfmt.with({ extra_args = { "-i", vim.bo.softtabstop } }))
+            null_ls.register(null_ls.builtins.formatting.shfmt.with({
+                extra_args = function(params) return { "-i", tostring(vim.bo[params.bufnr].softtabstop) } end,
+            }))
             null_ls.register(null_ls.builtins.formatting.stylua)
         end,
     },
@@ -38,6 +40,20 @@ return {
             vim.diagnostic.config({
                 update_in_insert = true,
                 severity_sort = true,
+                signs = {
+                    text = {
+                        [vim.diagnostic.severity.ERROR] = " ",
+                        [vim.diagnostic.severity.WARN] = " ",
+                        [vim.diagnostic.severity.INFO] = " ",
+                        [vim.diagnostic.severity.HINT] = " ",
+                    },
+                    numhl = {
+                        [vim.diagnostic.severity.ERROR] = "DiagnosticSignError",
+                        [vim.diagnostic.severity.WARN] = "DiagnosticSignWarn",
+                        [vim.diagnostic.severity.INFO] = "DiagnosticSignInfo",
+                        [vim.diagnostic.severity.HINT] = "DiagnosticSignHint",
+                    },
+                },
             })
 
             vim.api.nvim_create_autocmd("LspAttach", {
@@ -45,28 +61,23 @@ return {
                 callback = function(event)
                     local client = assert(vim.lsp.get_client_by_id(event.data.client_id))
 
-                    vim.keymap.set("n", "K", vim.lsp.buf.hover)
-                    vim.keymap.set("n", "<Leader>[", function() Snacks.picker.lsp_references() end)
-                    vim.keymap.set("n", "<Leader>]", function() Snacks.picker.lsp_definitions() end)
-                    vim.keymap.set("n", "<Leader>j", function() vim.diagnostic.jump({ count = 1 }) end)
-                    vim.keymap.set("n", "<Leader>k", function() vim.diagnostic.jump({ count = -1 }) end)
-                    vim.keymap.set("n", "<Leader>r", ":IncRename ")
-                    vim.keymap.set("n", "<Leader>x", vim.lsp.buf.code_action)
-                    vim.keymap.set("n", "<Leader>z", function() vim.lsp.buf.format({ async = true }) end)
+                    local function map(lhs, rhs) vim.keymap.set("n", lhs, rhs, { buffer = event.buf }) end
 
-                    local signs = { Error = " ", Warn = " ", Hint = " ", Info = " " }
-                    for type, icon in pairs(signs) do
-                        local hl = "DiagnosticSign" .. type
-                        vim.fn.sign_define(hl, { text = icon, texthl = hl, numhl = hl })
-                    end
+                    map("K", vim.lsp.buf.hover)
+                    map("<Leader>[", function() Snacks.picker.lsp_references() end)
+                    map("<Leader>]", function() Snacks.picker.lsp_definitions() end)
+                    map("<Leader>j", function() vim.diagnostic.jump({ count = 1 }) end)
+                    map("<Leader>k", function() vim.diagnostic.jump({ count = -1 }) end)
+                    map("<Leader>r", ":IncRename ")
+                    map("<Leader>x", vim.lsp.buf.code_action)
+                    map("<Leader>z", function() vim.lsp.buf.format({ async = true }) end)
 
                     if client:supports_method(vim.lsp.protocol.Methods.textDocument_inlayHint) then
-                        vim.lsp.inlay_hint.enable(true)
-                        vim.keymap.set(
-                            "n",
-                            "<Leader>I",
-                            function() vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled()) end
-                        )
+                        vim.lsp.inlay_hint.enable(true, { bufnr = event.buf })
+                        map("<Leader>I", function()
+                            local opts = { bufnr = event.buf }
+                            vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled(opts), opts)
+                        end)
                     end
                 end,
             })

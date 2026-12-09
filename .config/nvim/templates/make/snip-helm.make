@@ -3,8 +3,8 @@
 #######################################################################################################################
 VERSION = {{_cursor_}}
 
-.PHONY: add-helm-repo
-add-helm-repo: ## add-helm-repo
+.PHONY: add-repo
+add-repo: ## add-repo
 	helm repo add {{_input_:repo_name}} {{_input_:repo_url}}
 	helm repo update
 

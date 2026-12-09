@@ -3,7 +3,14 @@
 ##### Environment variables ###################################################
 
 export LANG="en_US.UTF-8"
-export PATH=${HOME}/.local/bin:${HOME}/bin:${HOME}/.local/share/mise/shims:${PATH}
+for dir in "${HOME}/.local/share/mise/shims" "${HOME}/bin" "${HOME}/.local/bin"; do
+    case ":${PATH}:" in
+    *":${dir}:"*) ;;
+    *) PATH="${dir}:${PATH}" ;;
+    esac
+done
+unset dir
+export PATH
 export EDITOR="nvim"
 
 export XDG_CONFIG_HOME="${HOME}/.config"
@@ -12,7 +19,7 @@ export XDG_DATA_HOME="${HOME}/.local/share"
 export XDG_STATE_HOME="${HOME}/.local/state"
 
 export INPUTRC="${XDG_CONFIG_HOME}/inputrc"
-export GPG_TTY=$(tty)
+export GPG_TTY=$(tty 2>/dev/null)
 export HISTCONTROL=ignoreboth:erasedups
 
 export BAT_THEME="Catppuccin Mocha"
@@ -28,9 +35,6 @@ shopt -s dotglob
 # ** を指定すると、該当ディレクトリ以下のディレクトリを再帰的にマッチにする
 shopt -s globstar
 
-# シェルスクリプト内でaliasを使えるようにする
-shopt -s expand_aliases
-
 ##### User specific alias #####################################################
 
 # Neovim/Vim
@@ -40,7 +44,7 @@ if [[ -x "$(command -v nvim)" ]]; then
 fi
 
 function minimal-env() {
-    cd "$(mktemp -d)" || exit
+    cd "$(mktemp -d)" || return
     export HOME=$PWD
     export XDG_CONFIG_HOME=$HOME/.config
     export XDG_CACHE_HOME=$HOME/.cache
@@ -50,13 +54,13 @@ function minimal-env() {
 }
 
 cdd() {
-    cd ~/.dotfiles/ || exit
+    cd ~/.dotfiles/ || return
 }
 cds() {
-    cd ~/.local/state/nvim/swap || exit
+    cd ~/.local/state/nvim/swap || return
 }
 cdr() {
-    cd "$(git rev-parse --show-toplevel)" || exit
+    cd "$(git rev-parse --show-toplevel)" || return
 }
 
 docker-clean() {
@@ -107,30 +111,42 @@ alias gs='git status'
 alias gsf='git submodule foreach'
 alias gsu='git submodule update --recursive'
 
+_SSH_HOSTS=("github" "github_hpeprod" "ghe")
+
+# "owner/repo[.git]" や "host:owner/repo.git" から "owner/repo" を取り出す
+_normalize_repo_name() {
+    local repo=$1
+    repo=${repo%.git} # Remove .git suffix if present
+    repo=${repo#*:}   # Remove ssh host prefix if present
+    echo "$repo"
+}
+
+# SSH ホストを対話的に選択し、標準出力に返す（メニューは標準エラーに出力される）
+_select_ssh_host() {
+    local host
+    echo "Select SSH host for $1:" >&2
+    select host in "${_SSH_HOSTS[@]}"; do
+        if [ -n "$host" ]; then
+            echo "$host"
+            return 0
+        fi
+        echo "Invalid selection. Try again." >&2
+    done
+    return 1
+}
+
 gclone() {
     if [ $# -lt 1 ]; then
         echo "Usage: gclone <repository-name>"
         return 1
     fi
 
-    REPO_NAME=$1
-    REPO_NAME=${REPO_NAME%.git}  # Remove .git suffix if present
-    REPO_NAME=${REPO_NAME#*:}  # Remove ssh host prefix if present
+    local repo_name host
+    repo_name=$(_normalize_repo_name "$1")
+    host=$(_select_ssh_host "cloning") || return 1
 
-    SSH_HOSTS=("github" "github_hpeprod" "ghe")
-
-    echo "Select SSH host for cloning:"
-    select HOST in "${SSH_HOSTS[@]}"; do
-        if [ -n "$HOST" ]; then
-            echo "You selected: $HOST"
-            break
-        else
-            echo "Invalid selection. Try again."
-        fi
-    done
-
-    echo "Cloning repository: $REPO_NAME from $HOST ..."
-    git clone "git@$HOST:$REPO_NAME.git"
+    echo "Cloning repository: $repo_name from $host ..."
+    git clone "git@$host:$repo_name.git"
 }
 
 gremote() {
@@ -139,24 +155,12 @@ gremote() {
         return 1
     fi
 
-    REPO_NAME=$1
-    REPO_NAME=${REPO_NAME%.git}  # Remove .git suffix if present
-    REPO_NAME=${REPO_NAME#*:}  # Remove ssh host prefix if present
+    local repo_name host
+    repo_name=$(_normalize_repo_name "$1")
+    host=$(_select_ssh_host "adding remote") || return 1
 
-    SSH_HOSTS=("github" "github_hpeprod" "ghe")
-
-    echo "Select SSH host for adding remote:"
-    select HOST in "${SSH_HOSTS[@]}"; do
-        if [ -n "$HOST" ]; then
-            echo "You selected: $HOST"
-            break
-        else
-            echo "Invalid selection. Try again."
-        fi
-    done
-
-    echo "Adding remote repository: $REPO_NAME to $HOST ..."
-    git remote add origin "git@$HOST:$REPO_NAME.git"
+    echo "Adding remote repository: $repo_name to $host ..."
+    git remote add origin "git@$host:$repo_name.git"
 }
 
 alias k='kubectl'
@@ -173,7 +177,7 @@ kn() {
     if [[ ${#} -eq 0 ]]; then
         kubectl config view | grep namespace:
     else
-        kubectl config set-context $(kubectl config current-context) --namespace=${1}
+        kubectl config set-context "$(kubectl config current-context)" --namespace="${1}"
     fi
 }
 
@@ -195,8 +199,6 @@ alias e='explorer.exe .'
 alias rg="rg --smart-case --hidden --glob '!.git'"
 
 alias b="bat"
-
-alias fd="fdfind"
 
 alias python="python3"
 

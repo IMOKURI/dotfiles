@@ -3,7 +3,6 @@ $if Bash
 
   set visible-stats on
 
-  set bell-style none
   set bell-style visible
 
   "\C-j": menu-complete

@@ -50,7 +50,9 @@ depends = ["mise-token", "bashmarks", "bat-themes"]
 [tasks.mise-token]
 run = """
 #!/usr/bin/env bash
-if ! grep -q 'export MISE_GITHUB_TOKEN=' "${HOME}/.bashrc"; then echo 'export MISE_GITHUB_TOKEN="{{env.MISE_GITHUB_TOKEN}}"' >> "${HOME}/.bashrc"; fi
+if [ -n "${MISE_GITHUB_TOKEN:-}" ] && ! grep -q 'export MISE_GITHUB_TOKEN=' "${HOME}/.bashrc"; then
+  printf 'export MISE_GITHUB_TOKEN="%s"\n' "${MISE_GITHUB_TOKEN}" >> "${HOME}/.bashrc"
+fi
 """
 
 [tasks.bashmarks]

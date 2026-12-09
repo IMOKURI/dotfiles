@@ -1,6 +1,6 @@
 local M = {}
 
-M.treesitter_filetypes = {
+M.treesitter_parsers = {
     "astro",
     "bash",
     "css",
@@ -11,6 +11,9 @@ M.treesitter_filetypes = {
     "gitattributes",
     "gitcommit",
     "gitignore",
+    "helm",
+    "html",
+    "ini",
     "javascript",
     "json",
     "lua",
@@ -18,17 +21,27 @@ M.treesitter_filetypes = {
     "markdown",
     "python",
     "regex",
+    "terraform",
     "typescript",
     "xml",
     "yaml",
 }
 
+-- パーサー名に対応する filetype の一覧（FileType autocmd 用）
+function M.treesitter_filetypes()
+    local filetypes = {}
+    for _, parser in ipairs(M.treesitter_parsers) do
+        vim.list_extend(filetypes, vim.treesitter.language.get_filetypes(parser))
+    end
+    return filetypes
+end
+
 function M.foldtext()
     local pos = vim.v.foldstart
     local line = vim.api.nvim_buf_get_lines(0, pos - 1, pos, false)[1]
     local lang = vim.treesitter.language.get_lang(vim.bo.filetype)
-    local parser = vim.treesitter.get_parser(0, lang)
-    local query = vim.treesitter.query.get(parser:lang(), "highlights")
+    local ok, parser = pcall(vim.treesitter.get_parser, 0, lang)
+    local query = ok and parser and vim.treesitter.query.get(parser:lang(), "highlights") or nil
 
     if query == nil then
         return vim.fn.foldtext()
@@ -65,20 +78,12 @@ end
 
 function M.close_fold()
     if vim.fn.foldlevel(".") == 0 then
-        vim.api.nvim_cmd({
-            cmd = "normal",
-            args = { "zM" },
-            bang = true,
-        }, {})
+        vim.cmd.normal({ "zM", bang = true })
         return
     end
 
     local foldc_lnum = vim.fn.foldclosed(".")
-    vim.api.nvim_cmd({
-        cmd = "normal",
-        args = { "zc" },
-        bang = true,
-    }, {})
+    vim.cmd.normal({ "zc", bang = true })
     if foldc_lnum == -1 then
         return
     end
@@ -86,36 +91,17 @@ function M.close_fold()
     if vim.fn.foldclosed(".") ~= foldc_lnum then
         return
     end
-    vim.api.nvim_cmd({
-        cmd = "normal",
-        args = { "zM" },
-        bang = true,
-    }, {})
+    vim.cmd.normal({ "zM", bang = true })
 end
 
+-- 移動先のウィンドウが無ければ、その方向に分割してから移動する
 function M.move_win(key)
-    local curwin = vim.fn.winnr() or 0
-    vim.api.nvim_cmd({
-        cmd = "wincmd",
-        args = { key },
-    }, {})
+    local curwin = vim.fn.winnr()
+    vim.cmd.wincmd(key)
 
-    if curwin == (vim.fn.winnr() or 0) then
-        if string.match("jk", key) ~= nil then
-            vim.api.nvim_cmd({
-                cmd = "wincmd",
-                args = { "s" },
-            }, {})
-        else
-            vim.api.nvim_cmd({
-                cmd = "wincmd",
-                args = { "v" },
-            }, {})
-        end
-        vim.api.nvim_cmd({
-            cmd = "wincmd",
-            args = { key },
-        }, {})
+    if curwin == vim.fn.winnr() then
+        vim.cmd.wincmd((key == "j" or key == "k") and "s" or "v")
+        vim.cmd.wincmd(key)
     end
 end
 
