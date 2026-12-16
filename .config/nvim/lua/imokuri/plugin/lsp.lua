@@ -18,7 +18,14 @@ return {
             local null_ls = require("null-ls")
             null_ls.setup()
 
-            null_ls.register(null_ls.builtins.formatting.prettier)
+            null_ls.register(null_ls.builtins.formatting.prettier.with({
+                extra_args = function(params)
+                    if params.ft == "jsonc" then
+                        return { "--trailing-comma", "none" }
+                    end
+                    return {}
+                end,
+            }))
             null_ls.register(null_ls.builtins.formatting.shfmt.with({
                 extra_args = function(params) return { "-i", tostring(vim.bo[params.bufnr].softtabstop) } end,
             }))
