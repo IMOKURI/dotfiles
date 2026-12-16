@@ -2,3 +2,14 @@ snippet command "command"
 	.PHONY: ${1}
 	${1}: ## ${1}
 		${0}
+
+snippet llm-model "curl command to get model list"
+	curl --request GET --header "Content-Type: application/json" \
+		--header "Authorization: Bearer ${1}" \
+		--url ${2}/v1/models | jq .${0}
+
+snippet llm-chat "curl command to chat"
+	curl --request POST --header "Content-Type: application/json" \
+		--header "Authorization: Bearer ${1}" \
+		--url ${2}/v1/chat/completions \
+		--data @prompt.json | jq .${0}
