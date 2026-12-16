@@ -14,7 +14,7 @@ show-version: ## Show chart version for {{_input_:app_name}}.
 
 .PHONY: save-values
 save-values: ## Save default values for {{_input_:app_name}}.
-	helm show values {{_input_:repo_name}}/{{_input_:app_name}} > values.yaml
+	helm show values {{_input_:repo_name}}/{{_input_:app_name}} --version $(VERSION) > values.yaml
 
 .PHONY: up
 up: ## Start {{_input_:app_name}}.
