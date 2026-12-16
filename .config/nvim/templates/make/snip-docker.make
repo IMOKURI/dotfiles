@@ -1,8 +1,8 @@
 #######################################################################################################################
 # {{_input_:container_name}}
 #######################################################################################################################
-IMAGE_NAME = docker.io/imokuri123/{{_input_:container_name}}
-IMAGE_TAG = v0.0.1
+IMAGE_NAME := docker.io/imokuri123/{{_input_:container_name}}
+IMAGE_TAG := v0.0.1
 
 .PHONY: build
 build: ## Build {{_input_:container_name}}.
