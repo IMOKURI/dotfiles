@@ -202,6 +202,12 @@ alias b="bat"
 
 alias python="python3"
 
+alias o="openshell"
+alias og="openshell gateway"
+alias op="openshell provider"
+alias opp="openshell provider profile"
+alias os="openshell sandbox"
+
 ##### Load bashmarks ##########################################################
 
 if [ -f ~/.local/bin/bashmarks.sh ]; then
