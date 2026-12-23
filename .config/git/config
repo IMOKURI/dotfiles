@@ -1,7 +1,7 @@
 [user]
   name = Yoshio Sugiyama
   email = nenegi.01mo@gmail.com
-  signingkey = ~/.ssh/id_ed25519_github.pub
+  signingkey = ~/.ssh/github_sign/id_ed25519_imokuri.pub
 
 [gpg]
   format = ssh
