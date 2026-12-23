@@ -208,6 +208,7 @@ alias ow="openshell workspace"
 alias op="openshell provider"
 alias opp="openshell provider profile"
 alias os="openshell sandbox"
+alias osl="openshell sandbox list --all-workspaces"
 
 oww() {
     local response names workspace
