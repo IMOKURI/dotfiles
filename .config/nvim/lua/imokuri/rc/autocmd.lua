@@ -3,6 +3,15 @@ local group_name = "UserRuntimeConfig"
 
 vim.api.nvim_create_augroup(group_name, {})
 
+vim.api.nvim_create_autocmd("VimEnter", {
+    group = group_name,
+    callback = function()
+        local root = vim.fs.root(vim.fn.getcwd(), ".git")
+        if root then
+            vim.api.nvim_set_current_dir(root)
+        end
+    end,
+})
 vim.api.nvim_create_autocmd({ "TextYankPost", "TextPutPost" }, {
     group = group_name,
     callback = function() vim.hl.hl_op({ higroup = "Visual", timeout = 200 }) end,
