@@ -204,9 +204,47 @@ alias python="python3"
 
 alias o="openshell"
 alias og="openshell gateway"
+alias ow="openshell workspace"
 alias op="openshell provider"
 alias opp="openshell provider profile"
 alias os="openshell sandbox"
+
+oww() {
+    local response names workspace
+    local -a workspaces
+
+    if ! response=$(openshell workspace list --output json); then
+        echo "Failed to list OpenShell workspaces." >&2
+        return 1
+    fi
+    if ! names=$(jq -r '
+        .workspaces |
+        if type == "array" and all(.[]; .name | type == "string" and length > 0 and (contains("\n") | not))
+        then .[].name
+        else error("Invalid workspace list")
+        end
+    ' <<< "$response"); then
+        echo "Failed to parse OpenShell workspaces." >&2
+        return 1
+    fi
+    if [[ -z $names ]]; then
+        echo "No OpenShell workspaces found." >&2
+        return 1
+    fi
+
+    mapfile -t workspaces <<< "$names"
+    echo "Select OpenShell workspace:" >&2
+    select workspace in "${workspaces[@]}"; do
+        if [[ -n $workspace ]]; then
+            export OPENSHELL_WORKSPACE="$workspace" || return 1
+            echo "OPENSHELL_WORKSPACE=$OPENSHELL_WORKSPACE"
+            return 0
+        fi
+        echo "Invalid selection. Try again." >&2
+    done
+    echo "Workspace selection cancelled." >&2
+    return 1
+}
 
 ##### Load bashmarks ##########################################################
 
