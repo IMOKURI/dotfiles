@@ -2,9 +2,10 @@
 # {{_input_:repo_name}}/{{_input_:app_name}}
 #######################################################################################################################
 VERSION := {{_cursor_}}
+NAMESPACE := {{_input_:namespace}}
 
-.PHONY: add-repo
-add-repo: ## add-repo
+.PHONY: repo
+repo: ## repo
 	helm repo add {{_input_:repo_name}} {{_input_:repo_url}}
 	helm repo update
 
@@ -20,12 +21,12 @@ save-values: ## Save default values for {{_input_:app_name}}.
 up: ## Start {{_input_:app_name}}.
 	helm upgrade --install {{_input_:app_name}} \
 		{{_input_:repo_name}}/{{_input_:app_name}} \
-		--namespace {{_input_:namespace}} \
+		--namespace $(NAMESPACE) \
 		--create-namespace \
 		--version $(VERSION) \
 		-f values.yaml
 
 .PHONY: down
 down: ## Stop {{_input_:app_name}}.
-	helm uninstall {{_input_:app_name}} --namespace {{_input_:namespace}} || :
+	helm uninstall {{_input_:app_name}} --namespace $(NAMESPACE) || :
 
